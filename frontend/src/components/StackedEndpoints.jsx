@@ -6,7 +6,7 @@ export default function StackedEndpoints({ monitors = [] }) {
   const topMonitors = monitors.slice(0, 3);
 
   return (
-    <section className="bento-card bento-card-hover">
+    <section className="bento-card bento-card-hover stacked-card-layout">
       <div className="card-header">
         <div>
           <h2 className="card-title">Top Services</h2>

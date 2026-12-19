@@ -445,10 +445,13 @@ textarea {
 }
 
 @keyframes pulse-ring {
-  0%, 100% {
+
+  0%,
+  100% {
     opacity: 1;
     transform: scale(1);
   }
+
   50% {
     opacity: 0.55;
     transform: scale(1.22);
@@ -493,6 +496,7 @@ textarea {
 }
 
 @media (prefers-reduced-motion: reduce) {
+
   *,
   *::before,
   *::after {
@@ -570,7 +574,7 @@ textarea {
   align-items: start;
 }
 
-.bento-grid-lower > * {
+.bento-grid-lower>* {
   min-width: 0;
 }
 
@@ -614,10 +618,20 @@ textarea {
 }
 
 /* Stacked Endpoints Card */
+.stacked-card-layout {
+  display: flex;
+  flex-direction: column;
+}
+
 .stacked-list {
   display: flex;
   flex-direction: column;
   gap: 12px;
+}
+
+.stacked-card-layout .stacked-list {
+  flex: 1;
+  justify-content: space-between;
 }
 
 .stacked-endpoint-item {
@@ -716,45 +730,79 @@ textarea {
 }
 
 /* Health Card Quick Actions & Mini Cards */
+.health-card-layout {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
 .quick-actions-row {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(2, 1fr);
   gap: 10px;
-  margin: 18px 0;
+  flex: 1;
 }
 
 .quick-action-btn {
+  min-height: 52px;
+  height: 100%;
   border: 1px solid var(--border-subtle);
   background-color: var(--bg-subtle);
-  border-radius: 16px;
-  padding: 10px 6px;
-  display: flex;
-  flex-direction: column;
+  border-radius: 14px;
+  padding: 10px 12px;
+  display: inline-flex;
+  flex-direction: row;
   align-items: center;
-  gap: 6px;
+  justify-content: center;
+  gap: 8px;
   cursor: pointer;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
-  color: var(--text-secondary);
-  transition: transform 0.16s ease, color 0.16s ease;
+  color: var(--text-primary);
+  transition: transform 0.16s ease, border-color 0.16s ease, background-color 0.16s ease;
 }
 
 .quick-action-btn:hover {
   transform: translateY(-1px);
-  color: var(--text-primary);
+  border-color: var(--accent-blue);
+  background-color: var(--bg-surface);
+}
+
+.quick-action-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
 }
 
 .health-mini-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
   gap: 10px;
+  flex: 1.2;
 }
 
 .health-mini-card {
-  padding: 12px 14px;
+  padding: 14px 16px;
   border-radius: 16px;
   background-color: var(--bg-subtle);
   border: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.health-mini-grid .health-mini-card {
+  align-items: center;
+  text-align: center;
+}
+
+.health-mini-grid .mini-card-label {
+  font-size: 12px;
+}
+
+.health-mini-grid .mini-card-value {
+  margin-top: 6px;
+  font-size: 20px;
 }
 
 .mini-card-label {
@@ -1000,8 +1048,8 @@ textarea {
   align-items: start;
 }
 
-.detail-split-grid > *,
-.bento-grid-main > * {
+.detail-split-grid>*,
+.bento-grid-main>* {
   min-width: 0;
 }
 
@@ -1110,6 +1158,15 @@ textarea {
   grid-template-columns: repeat(3, 1fr);
   gap: var(--gap-grid);
   margin-bottom: var(--gap-grid);
+  align-items: stretch;
+}
+
+.status-summary-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 112px;
+  gap: 12px;
 }
 
 .status-service-row {
@@ -1149,7 +1206,7 @@ textarea {
   grid-template-columns: repeat(30, 1fr);
   gap: 4px;
   align-items: center;
-  height: 30px;
+  height: 28px;
   padding: 6px 8px;
   border-radius: 12px;
   background-color: var(--bg-surface);
@@ -1166,7 +1223,7 @@ textarea {
 
 .uptime-spark-bar {
   width: 100%;
-  height: 14px;
+  height: 12px;
   border-radius: 9999px;
   background-color: var(--status-paused-bg);
   transition: background-color 0.2s ease, opacity 0.16s ease;
@@ -1278,6 +1335,26 @@ textarea {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
   gap: var(--gap-grid);
+  align-items: stretch;
+}
+
+.settings-card-balanced {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.settings-kv-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 14px;
+}
+
+.settings-kv-row .mini-card-value {
+  margin-top: 0;
+  font-size: 14px;
 }
 
 @media (max-width: 1180px) {
@@ -1291,6 +1368,7 @@ textarea {
 }
 
 @media (max-width: 820px) {
+
   .bento-grid-main,
   .kpi-grid,
   .status-summary-grid,

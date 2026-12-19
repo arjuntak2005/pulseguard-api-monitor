@@ -17,20 +17,22 @@ export default function HealthCard({
   const displayUptime = uptimePct !== null ? `${uptimePct}%` : '—';
 
   return (
-    <section className="bento-card bento-card-hover">
-      <div className="card-header" style={{ marginBottom: '12px' }}>
-        <div>
-          <h2 className="card-title">Overall Health</h2>
-          <p className="card-subtitle">Global 24-hour availability</p>
+    <section className="bento-card bento-card-hover health-card-layout">
+      <div>
+        <div className="card-header" style={{ marginBottom: '12px' }}>
+          <div>
+            <h2 className="card-title">Overall Health</h2>
+            <p className="card-subtitle">Global 24-hour availability</p>
+          </div>
+          <StatusBadge
+            status={isHealthy ? 'up' : 'down'}
+            label={isHealthy ? 'All Systems Healthy' : `${openIncidents} Outage`}
+            pulse
+          />
         </div>
-        <StatusBadge
-          status={isHealthy ? 'up' : 'down'}
-          label={isHealthy ? 'All Systems Healthy' : `${openIncidents} Outage`}
-          pulse
-        />
-      </div>
 
-      <p className="hero-metric">{displayUptime} <span style={{ fontSize: '16px', fontWeight: 600, color: 'var(--text-secondary)' }}>Uptime</span></p>
+        <p className="hero-metric">{displayUptime} <span style={{ fontSize: '16px', fontWeight: 600, color: 'var(--text-secondary)' }}>Uptime</span></p>
+      </div>
 
       <div className="quick-actions-row">
         <button type="button" className="quick-action-btn" onClick={onPingAll} disabled={isBusy}>

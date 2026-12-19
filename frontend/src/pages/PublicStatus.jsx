@@ -55,8 +55,8 @@ export default function PublicStatus() {
       ) : (
         <>
           <div className="status-summary-grid">
-            <section className="bento-card bento-card-hover">
-              <div className="card-header" style={{ marginBottom: '10px' }}>
+            <section className="bento-card bento-card-hover status-summary-card">
+              <div className="card-header" style={{ marginBottom: 0 }}>
                 <span className="mini-card-label">Overall Status</span>
                 {isOperational ? (
                   <CheckCircle2 size={18} color="var(--status-up)" />
@@ -64,8 +64,8 @@ export default function PublicStatus() {
                   <AlertTriangle size={18} color="var(--status-down)" />
                 )}
               </div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
-                <p className="hero-metric" style={{ fontSize: '24px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px', flexWrap: 'wrap' }}>
+                <p className="hero-metric" style={{ fontSize: '26px' }}>
                   {isOperational ? 'Operational' : 'Partial Outage'}
                 </p>
                 <StatusBadge
@@ -76,9 +76,9 @@ export default function PublicStatus() {
               </div>
             </section>
 
-            <section className="bento-card bento-card-hover">
+            <section className="bento-card bento-card-hover status-summary-card">
               <div className="mini-card-label">Healthy Services</div>
-              <p className="hero-metric" style={{ fontSize: '28px', marginTop: '10px' }}>
+              <p className="hero-metric" style={{ fontSize: '26px' }}>
                 {statusData?.operationalMonitors ?? 0}
                 <span style={{ fontSize: '16px', fontWeight: 600, color: 'var(--text-secondary)' }}>
                   {' '}/ {statusData?.activeMonitors ?? 0}
@@ -86,9 +86,9 @@ export default function PublicStatus() {
               </p>
             </section>
 
-            <section className="bento-card bento-card-hover">
+            <section className="bento-card bento-card-hover status-summary-card">
               <div className="mini-card-label">Active Incidents</div>
-              <p className="hero-metric" style={{ fontSize: '28px', marginTop: '10px' }}>
+              <p className="hero-metric" style={{ fontSize: '26px' }}>
                 {statusData?.openIncidents ?? 0}
               </p>
             </section>

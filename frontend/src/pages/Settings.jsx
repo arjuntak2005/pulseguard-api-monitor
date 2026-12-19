@@ -18,7 +18,7 @@ export default function Settings() {
           setHasOpenIncidents(Array.isArray(res.data) && res.data.length > 0);
         }
       })
-      .catch(() => {});
+      .catch(() => { });
     return () => {
       active = false;
     };
@@ -82,7 +82,7 @@ export default function Settings() {
           </div>
         </section>
 
-        <section className="bento-card">
+        <section className="bento-card settings-card-balanced">
           <div className="card-header">
             <div>
               <h2 className="card-title">Monitoring Defaults</h2>
@@ -91,34 +91,36 @@ export default function Settings() {
             <Shield size={18} color="var(--text-secondary)" />
           </div>
           <div className="stacked-list" style={{ gap: '10px' }}>
-            <div className="health-mini-card">
+            <div className="health-mini-card settings-kv-row">
               <div className="mini-card-label">Default Interval</div>
               <div className="mini-card-value">60 seconds</div>
             </div>
-            <div className="health-mini-card">
+            <div className="health-mini-card settings-kv-row">
               <div className="mini-card-label">Default Timeout</div>
               <div className="mini-card-value">5000 ms</div>
             </div>
-            <div className="health-mini-card">
+            <div className="health-mini-card settings-kv-row">
               <div className="mini-card-label">Downtime Debounce</div>
               <div className="mini-card-value">2 consecutive failures</div>
             </div>
           </div>
         </section>
 
-        <section className="bento-card">
-          <div className="card-header">
-            <div>
-              <h2 className="card-title">Data Retention Policy</h2>
-              <p className="card-subtitle">Automated MongoDB TTL hygiene</p>
+        <section className="bento-card settings-card-balanced">
+          <div>
+            <div className="card-header">
+              <div>
+                <h2 className="card-title">Data Retention Policy</h2>
+                <p className="card-subtitle">Automated MongoDB TTL hygiene</p>
+              </div>
+              <Database size={18} color="var(--text-secondary)" />
             </div>
-            <Database size={18} color="var(--text-secondary)" />
+            <p style={{ margin: '0 0 14px', fontSize: '13px', color: 'var(--text-secondary)', lineHeight: 1.6 }}>
+              Raw ping check documents in the <code>Check</code> collection are automatically expired by MongoDB after
+              <strong> 14 days</strong> via a TTL index on <code>checkedAt</code>.
+            </p>
           </div>
-          <p style={{ margin: '0 0 12px', fontSize: '13px', color: 'var(--text-secondary)', lineHeight: 1.6 }}>
-            Raw ping check documents in the <code>Check</code> collection are automatically expired by MongoDB after
-            <strong> 14 days</strong> via a TTL index on <code>checkedAt</code>.
-          </p>
-          <div className="health-mini-card">
+          <div className="health-mini-card settings-kv-row">
             <div className="mini-card-label">Retention Window</div>
             <div className="mini-card-value">14 Days (TTL Index)</div>
           </div>
