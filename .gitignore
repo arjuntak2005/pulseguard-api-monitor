@@ -1,0 +1,31 @@
+# Dependencies
+node_modules/
+
+# Build outputs
+dist/
+build/
+
+# Environment variables & secrets (only commit .env.example)
+.env
+backend/.env
+frontend/.env
+.env.local
+.env.*.local
+
+# Logs
+*.log
+npm-debug.log*
+
+# OS / Editor files
+.DS_Store
+Thumbs.db
+.vscode/
+
+# Internal AI planning, context & study files (do NOT push to GitHub)
+ai_implementation_plan.md
+ai-implementation-plan(1).md
+design_system.md
+design-system-specification.md
+developer_study_guide.md
+PROGRESS_CONTEXT.md
+.local/
