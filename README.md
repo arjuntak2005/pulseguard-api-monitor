@@ -2,8 +2,8 @@
 
 ## Live Demo
 
-- **Frontend (Netlify):** `https://pulseguard-api-monitor.netlify.app/`
-- **Backend Health Check (Render):** `https://pulseguard-api-monitor.onrender.com/api/health`
+- **Frontend (Netlify):** [https://pulseguard-api-monitor.netlify.app/](https://pulseguard-api-monitor.netlify.app/)
+- **Backend Health Check (Render):** [https://pulseguard-api-monitor.onrender.com/api/health](https://pulseguard-api-monitor.onrender.com/api/health)
 
 *(Note: The backend is hosted on a free tier, the first request may take 30 to 50 seconds while the server wakes up.)*
 
@@ -47,19 +47,16 @@ Developers and small teams often need a simple way to check if their APIs are on
 
 The app is split into a React frontend, an Express REST API backend, and a MongoDB database.
 
-```text
-React Frontend (Vite)
-   |
-   |  Axios REST requests
-   v
-Express API Server (backend/server.js)
-   |
-   +--> Validation and Error Middleware
-   +--> Monitor Controller
-   +--> Ping Service <---- node-cron Scheduler (runs every 30s)
-          |
-          +--> HTTP GET / HEAD to external APIs
-          +--> MongoDB (Monitor, Check, Incident)
+```mermaid
+flowchart TD
+    A["React Frontend (Vite)"] -->|"Axios REST requests"| B["Express API Server (backend/server.js)"]
+    B --> C["Validation and Error Middleware"]
+    C --> D["Monitor Controller"]
+    D --> E["Ping Service"]
+    F["node-cron Scheduler (runs every 30s)"] --> E
+    E -->|"HTTP GET / HEAD"| G["External Monitored APIs"]
+    D --> H[("MongoDB: Monitor, Check, Incident")]
+    E --> H
 ```
 
 ### Folder Structure
@@ -128,7 +125,7 @@ pulseguard-api-monitor/
 
 1. Clone this repository and move into the project folder:
    ```bash
-   git clone <your-repo-url>
+   git clone https://github.com/arjuntak2005/pulseguard-api-monitor.git
    cd pulseguard-api-monitor
    ```
 
@@ -177,12 +174,17 @@ Open the local URL shown by Vite in your browser.
 
 ## 7. Screenshots
 
-Add your screenshots inside `docs/screenshots/` using these file names:
+### Dashboard (Light Mode)
+![Dashboard Light Mode](docs/screenshots/dashboard-light.png)
 
-- ![Dashboard Light Mode](docs/screenshots/dashboard-light.png)
-- ![Dashboard Dark Mode](docs/screenshots/dashboard-dark.png)
-- ![Monitor Detail Page](docs/screenshots/monitor-detail.png)
-- ![System Status Page](docs/screenshots/system-status.png)
+### Dashboard (Dark Mode)
+![Dashboard Dark Mode](docs/screenshots/dashboard-dark.png)
+
+### Monitor Detail Page
+![Monitor Detail Page](docs/screenshots/monitor-detail.png)
+
+### System Status Page
+![System Status Page](docs/screenshots/system-status.png)
 
 ---
 
