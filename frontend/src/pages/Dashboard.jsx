@@ -41,7 +41,7 @@ export default function Dashboard() {
       setMonitors(monitorsRes.data);
       setIncidents(incidentsRes.data);
     } catch {
-      setError('Unable to reach backend API. Verify the server is running on port 5000.');
+      setError('Unable to reach backend API. The server may still be waking up—please try again in a moment.');
     } finally {
       setLoading(false);
     }

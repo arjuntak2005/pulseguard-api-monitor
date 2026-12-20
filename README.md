@@ -1,55 +1,65 @@
-# PulseGuard — API Uptime & Latency Monitor
+# PulseGuard: API Uptime and Latency Monitor
 
-A lightweight, self-hosted MERN application for tracking API uptime, response latency, and downtime incidents with a clean Bento-Grid dashboard and global Light/Dark themes.
+## Live Demo
+
+- **Frontend (Netlify):** `https://pulseguard-api-monitor.netlify.app/`
+- **Backend Health Check (Render):** `https://pulseguard-api-monitor.onrender.com/api/health`
+
+*(Note: The backend is hosted on a free tier, the first request may take 30 to 50 seconds while the server wakes up.)*
 
 ---
 
-## 1. Project Overview
+## 1. Project Name and Description
 
-Small teams and independent developers often need reliable API uptime monitoring without paying for enterprise observability suites or hitting strict free-tier request limits. **PulseGuard** provides a self-hosted dashboard where you can register HTTP/HTTPS endpoints, run automated background health checks, detect sustained outages with 2-failure debouncing, review historical incidents, and share a live status overview.
+**PulseGuard** is a small, self-hosted web app built with the MERN stack to monitor API uptime and response latency.
+
+Developers and small teams often need a simple way to check if their APIs are online, without paying for large monitoring platforms or setting up complex tools. PulseGuard lets you add HTTP or HTTPS endpoints, run automatic checks in the background, track response times, and log downtime incidents in one place.
 
 ---
 
-## 2. Features & Functionality
+## 2. Features and Functionality
 
-- **Monitor Management (CRUD):** Create, edit, pause/resume, search, filter, and cascade-delete HTTP/HTTPS monitors (`GET` or `HEAD`).
-- **Automated Background Scheduler:** Runs every 30 seconds and pings only active monitors whose configured interval (`30s`, `60s`, or `300s`) has elapsed.
-- **Manual Health Checks:** Trigger an immediate ping from the dashboard, monitor list, or monitor detail page.
-- **2-Failure Downtime Debouncing:** Marks a monitor `DOWN` and opens an incident only after 2 consecutive failures, preventing false alarms from single transient hiccups.
-- **Auto-Recovery Tracking:** Automatically resolves open incidents and calculates `durationSeconds` as soon as a monitor returns a healthy response.
-- **Interactive Data Visualizations:**
-  - Dashboard **Cobalt Blue rounded bar chart** for API latency overview.
-  - Individual monitor **smooth blue area chart** with green/red status dots, subtle red vertical failure highlights, and custom hover tooltips.
-  - System Status **30-check capsule strip** with custom hover tooltips.
-- **Live Polling & Pagination:** Key views refresh automatically every 15 seconds, and long history lists show 10 items by default with `Show all` / `Show less` toggles.
-- **Light & Neutral Dark Modes:** Instant global theme switcher persisted in browser storage, preserving vibrant blue charts and electric lime accents in both modes.
-- **Data Export:** Download a JSON snapshot of current monitors and incidents directly from the dashboard.
-- **Automatic Log Retention:** Raw check logs automatically expire after **14 days** using a MongoDB TTL index.
+- **Manage Monitors:** Add, edit, pause, resume, search, filter, and delete API monitors (`GET` or `HEAD`).
+- **Automatic Background Checks:** A scheduler runs every 30 seconds and pings active monitors when their check interval (`30s`, `60s`, or `300s`) is due.
+- **Manual Ping:** Run an instant check on any monitor from the dashboard, monitor list, or detail page.
+- **2-Failure Debounce:** A monitor is marked `down` and an incident is opened only after 2 failed checks in a row. This reduces false alarms from one-off network blips.
+- **Auto-Resolved Incidents:** When a monitor responds normally again, its open incident is closed and the total downtime duration is saved.
+- **Charts and History:**
+  - Dashboard bar chart for quick latency overview across monitors.
+  - Monitor detail area chart showing response times, green dots for `UP`, red dots for `DOWN`, red highlight bands for failed checks, and hover tooltips.
+  - System Status page with a compact 30-check history strip and hover tooltips.
+- **Live Updates and Pagination:** Pages refresh every 15 seconds. Long history lists show 10 rows first with a `Show all` button to expand.
+- **Light and Dark Mode:** Switch between Light and Dark themes. The selected theme is saved in the browser.
+- **Export Snapshot:** Download a JSON file of your current monitors and incidents from the dashboard.
+- **Automatic Log Cleanup:** Check logs older than 14 days are removed automatically using a MongoDB TTL index.
 
 ---
 
 ## 3. Technologies Used
 
-| Layer | Technologies |
-| --- | --- |
-| **Frontend** | React 18, Vite, React Router DOM, Recharts, Axios, Lucide React, CSS Custom Properties |
-| **Backend** | Node.js, Express.js, Axios, `node-cron`, CORS, `dotenv` |
-| **Database** | MongoDB with Mongoose (indexes + 14-day TTL expiry) |
+- **Frontend:** React 18, Vite, React Router DOM, Recharts, Axios, Lucide React, CSS variables
+- **Backend:** Node.js, Express.js, Axios, `node-cron`, CORS, `dotenv`
+- **Database:** MongoDB with Mongoose
 
 ---
 
 ## 4. Application Architecture
 
-```mermaid
-flowchart LR
-    UI["React Frontend (Vite)"] -->|Axios REST Calls| API["Express API Server"]
-    API --> MW["Validation & Error Middleware"]
-    MW --> CTRL["Monitor Controller"]
-    CTRL --> SVC["Ping Service"]
-    CRON["node-cron Scheduler (30s)"] --> SVC
-    SVC -->|HTTP GET / HEAD| TARGET["Monitored External APIs"]
-    CTRL --> DB[("MongoDB")]
-    SVC --> DB
+The app is split into a React frontend, an Express REST API backend, and a MongoDB database.
+
+```text
+React Frontend (Vite)
+   |
+   |  Axios REST requests
+   v
+Express API Server (backend/server.js)
+   |
+   +--> Validation and Error Middleware
+   +--> Monitor Controller
+   +--> Ping Service <---- node-cron Scheduler (runs every 30s)
+          |
+          +--> HTTP GET / HEAD to external APIs
+          +--> MongoDB (Monitor, Check, Incident)
 ```
 
 ### Folder Structure
@@ -57,16 +67,16 @@ flowchart LR
 ```text
 pulseguard-api-monitor/
 ├── backend/
-│   ├── config/db.js                  # Database connection
+│   ├── config/db.js                  # MongoDB connection
 │   ├── models/
-│   │   ├── Monitor.js                # Endpoint configuration & live state
-│   │   ├── Check.js                  # Ping logs (14-day TTL index)
-│   │   └── Incident.js               # Outage start/resolution records
+│   │   ├── Monitor.js                # Saved endpoint settings and status
+│   │   ├── Check.js                  # Ping results (14-day TTL index)
+│   │   └── Incident.js               # Outage start, end, and reason
 │   ├── middleware/
-│   │   ├── validateMonitor.js        # Request payload & URL validation
-│   │   └── errorHandler.js           # Centralized error responses
-│   ├── services/pingService.js       # HTTP ping logic & 2-failure debounce
-│   ├── workers/scheduler.js          # Periodic background check runner
+│   │   ├── validateMonitor.js        # Input and URL validation
+│   │   └── errorHandler.js           # Common error handling
+│   ├── services/pingService.js       # HTTP ping and 2-failure logic
+│   ├── workers/scheduler.js          # Background check scheduler
 │   ├── controllers/monitorController.js
 │   ├── routes/monitorRoutes.js
 │   ├── scripts/seed.js               # Optional sample data script
@@ -74,11 +84,11 @@ pulseguard-api-monitor/
 │   ├── package.json
 │   └── server.js
 ├── frontend/
-│   ├── public/_redirects             # SPA fallback for static hosting
+│   ├── public/_redirects             # SPA routing fallback for Netlify
 │   ├── src/
-│   │   ├── api/client.js             # Shared Axios HTTP client
-│   │   ├── context/ThemeContext.jsx  # Global Light/Dark theme state
-│   │   ├── components/               # Reusable shell, charts, modals, dropdowns
+│   │   ├── api/client.js             # Shared Axios client
+│   │   ├── context/ThemeContext.jsx  # Light/Dark theme state
+│   │   ├── components/               # Navbar, rail, charts, modal, dropdown
 │   │   ├── pages/                    # Dashboard, Monitors, Detail, Incidents, Status, Settings
 │   │   ├── App.jsx
 │   │   ├── index.css
@@ -91,113 +101,133 @@ pulseguard-api-monitor/
 └── README.md
 ```
 
-### REST API Endpoints
+### API Endpoints
 
-| Method | Endpoint | Purpose |
+| Method | Endpoint | Description |
 | --- | --- | --- |
-| `GET` | `/api/health` | Backend service health check |
-| `POST` | `/api/monitors` | Create a new monitor (validated) |
-| `GET` | `/api/monitors` | List monitors with 24h uptime % and avg latency |
-| `GET` | `/api/monitors/:id` | Monitor details, latest 50 checks, and incidents |
-| `PATCH` | `/api/monitors/:id` | Update settings or pause/resume |
-| `DELETE` | `/api/monitors/:id` | Delete monitor and cascade-remove checks/incidents |
-| `POST` | `/api/monitors/:id/ping` | Trigger an immediate manual ping |
-| `GET` | `/api/incidents` | Global incident log (optional `?status=open` or `resolved`) |
-| `GET` | `/api/status` | Public system status summary with last 30 checks |
+| `GET` | `/api/health` | Check if the backend is running |
+| `POST` | `/api/monitors` | Create a new monitor |
+| `GET` | `/api/monitors` | List monitors with 24h uptime and average latency |
+| `GET` | `/api/monitors/:id` | Get one monitor, its latest 50 checks, and incidents |
+| `PATCH` | `/api/monitors/:id` | Update settings or pause/resume a monitor |
+| `DELETE` | `/api/monitors/:id` | Delete a monitor and its checks and incidents |
+| `POST` | `/api/monitors/:id/ping` | Run a manual ping right now |
+| `GET` | `/api/incidents` | List incidents (supports `?status=open` or `resolved`) |
+| `GET` | `/api/status` | System status summary with the last 30 checks per service |
 
 ---
 
-## 5. Setup & Installation Instructions
+## 5. Setup and Installation Instructions
 
-### Prerequisites
+### Requirements
 
 - Node.js (LTS) and npm
-- MongoDB (local instance or cloud cluster)
+- MongoDB (local or cloud database)
 
 ### Steps
 
-1. **Clone the repository and enter the project folder:**
+1. Clone this repository and move into the project folder:
    ```bash
-   git clone <repository-url>
+   git clone <your-repo-url>
    cd pulseguard-api-monitor
    ```
 
-2. **Configure and install backend dependencies:**
+2. Install backend packages:
    ```bash
    cd backend
    npm install
    ```
-   Copy the provided `.env.example` file in `backend/` to a new local `.env` file and fill in your own database and server configuration values.
+   Copy `.env.example` inside `backend/` to a new file named `.env` and fill in your own database and server values.
 
-3. **Configure and install frontend dependencies:**
+3. Install frontend packages:
    ```bash
    cd ../frontend
    npm install
    ```
-   Copy the provided `.env.example` file in `frontend/` to a new local `.env` file and fill in your backend API base address.
+   Copy `.env.example` inside `frontend/` to a new file named `.env` and fill in your backend API address.
 
-4. *(Optional)* **Seed sample data:**
-   From inside `backend/`, run:
+4. *(Optional)* Add sample data:
+   Run this inside `backend/`:
    ```bash
    npm run seed
    ```
-   > **Warning:** Run the seed script only against a dedicated empty database for this project, as it clears existing monitor, check, and incident collections in the connected database.
+   Only run this on a dedicated database for this project, because it clears existing monitor, check, and incident collections in that database.
 
 ---
 
-## 6. Running the Application
+## 6. Instructions to Run the Application
 
-Start the backend and frontend in two separate terminals:
+Open two terminals and run both servers:
 
-**Terminal 1 — Backend:**
+**Terminal 1 (Backend):**
 ```bash
 cd backend
 npm run dev
 ```
 
-**Terminal 2 — Frontend:**
+**Terminal 2 (Frontend):**
 ```bash
 cd frontend
 npm run dev
 ```
 
-Open the local frontend URL printed by Vite in your browser.
+Open the local URL shown by Vite in your browser.
 
 ---
 
-## 7. Screenshots / Demo
+## 7. Screenshots
 
-Store Light Mode and Dark Mode captures inside `docs/screenshots/` and update the links below:
+Add your screenshots inside `docs/screenshots/` using these file names:
 
-- `docs/screenshots/dashboard-light.png` — Dashboard (Light Mode)
-- `docs/screenshots/dashboard-dark.png` — Dashboard (Dark Mode)
-- `docs/screenshots/monitor-detail.png` — Individual Monitor Detail & Area Chart
-- `docs/screenshots/system-status.png` — System Status & 30-Check History Strip
-
----
-
-## 8. AI Development Experience (CodeZero)
-
-PulseGuard was built incrementally in clear, reviewable stages—scaffolding, database layer, backend API/scheduler, frontend shell/theme, dashboard & sub-pages, and final polish/documentation—using AI-assisted development alongside **CodeZero (`frigga.code0`)** in VS Code to inspect dependencies, map features, and review Git changes before each commit.
+- ![Dashboard Light Mode](docs/screenshots/dashboard-light.png)
+- ![Dashboard Dark Mode](docs/screenshots/dashboard-dark.png)
+- ![Monitor Detail Page](docs/screenshots/monitor-detail.png)
+- ![System Status Page](docs/screenshots/system-status.png)
 
 ---
 
-## 9. Specific CodeZero Tasks
+## 8. AI Development Experience (Code0)
 
-| # | Area | Help Received | Independent Verification | Outcome |
-| --- | --- | --- | --- | --- |
-| 1 | Backend Request Flow | Mapped `monitorRoutes → monitorController → pingService → Monitor/Check/Incident` in the Code Graph. | Verified invalid URLs return `400` and manual pings write `Check` records properly. | Clean separation between routing, business logic, and persistence. |
-| 2 | Background Scheduler | Traced `server.js → scheduler.js → pingService` execution path. | Confirmed overlap guard (`isCycleRunning`) and `Promise.allSettled` prevent one failing API from crashing the cycle. | Stable 30-second scheduler honoring per-monitor intervals. |
-| 3 | Database Indexes | Inspected Mongoose schema indexes across `Check` and `Incident`. | Caught and removed a duplicate index warning on `Check.checkedAt` while preserving the 14-day TTL expiry. | Zero Mongoose startup warnings and automatic log cleanup. |
-| 4 | Frontend API Integration | Traced shared Axios client usage across all 6 React pages. | Verified live 15-second updates, cascade deletion, and Light/Dark chart visibility. | Consistent API handling across Dashboard, Monitors, Detail, Incidents, Status, and Settings. |
-| 5 | Git Tree Reviews | Reviewed staged file diffs before committing each build stage. | Checked `git status` to ensure local configuration and planning files remained untracked. | Clean, sequential commit history with only submittable code. |
+I built PulseGuard step by step, starting with the folder structure, then the database models, backend API and scheduler, frontend shell, dashboard pages, and finally deployment and cleanup.
+
+I used the **Code0 VS Code extension (`frigga.code0`)** during development to understand how files connected to each other, trace API and scheduler flows, spot schema issues, and review changes before committing them. I also tested the main flows myself both locally and after deploying.
+
+---
+
+## 9. Specific Tasks Where I Used Code0
+
+1. **Tracing the Backend Ping Flow**
+   - *How it helped:* Code0 helped map the path from `monitorRoutes.js` to `monitorController.js`, `pingService.js`, and the `Monitor`, `Check`, and `Incident` models.
+   - *What I verified:* I tested invalid URLs to confirm they return `400`, and ran manual pings to confirm checks were saved to MongoDB.
+   - *Outcome:* The route, controller, service, and database logic stayed clearly separated and easy to follow.
+
+2. **Checking the Background Scheduler**
+   - *How it helped:* I used Code0 to inspect how `server.js` starts `scheduler.js` and calls `pingService.js`.
+   - *What I verified:* I checked that `isCycleRunning` stops overlapping runs and `Promise.allSettled` keeps other monitors running if one request fails.
+   - *Outcome:* Background checks run every 30 seconds and respect each monitor's chosen interval.
+
+3. **Finding a Duplicate Index Warning**
+   - *How it helped:* Reviewing the Mongoose schemas helped spot that `checkedAt` was indexed twice in `Check.js` (once on the field and once in `schema.index()`).
+   - *What I verified:* I removed the extra field index and restarted the backend to confirm the warning disappeared while keeping the 14-day TTL rule.
+   - *Outcome:* Clean server startup with no Mongoose duplicate index warnings.
+
+4. **Reviewing Frontend API Calls**
+   - *How it helped:* Code0 helped trace how all 6 React pages share `frontend/src/api/client.js`.
+   - *What I verified:* I tested adding, editing, pausing, deleting, and viewing monitors across all pages, including after deploying the frontend and backend separately.
+   - *Outcome:* All API requests go through one shared client, and I updated the request timeout so free-tier backend cold starts do not fail too early.
+
+5. **Checking Diffs Before Commits**
+   - *How it helped:* I used the repository tree and diffs to inspect edits stage by stage before committing.
+   - *What I verified:* I ran `git status` before pushing to make sure local config files, dependencies, and personal notes were not staged.
+   - *Outcome:* Clean commit history containing only the project code and final documentation.
 
 ---
 
 ## Known Limitations
 
-- **No Authentication / Multi-User Accounts:** Designed as a single-workspace self-hosted tool for simplicity.
-- **No External Alert Channels:** Incidents are tracked in-app (no email, Slack, or webhook notifications yet).
-- **Single-Region Checks:** All HTTP pings originate from the host running the backend server.
-- **Polling-Based Live Updates:** Uses 15-second interval polling instead of WebSockets.
-- **Browser-Local Theme Preference:** Light/Dark mode is stored in the user's browser rather than a server database.
+- **No Login or User Accounts:** Built as a single-workspace app to keep the scope simple.
+- **No External Alerts:** Incidents are shown inside the app only (no email, Slack, or webhook alerts yet).
+- **Single-Region Checks:** All pings run from the single server hosting the backend.
+- **15-Second Polling:** Live updates use periodic requests instead of WebSockets.
+- **Local Theme Storage:** Light/Dark mode is saved in the browser, not in the database.
+- **Free-Tier Cold Start:** On free hosting, the backend sleeps after inactivity and may take a short time to wake up.
